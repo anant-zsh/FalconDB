@@ -1,2 +1,7 @@
-run:
-	@go run main.go
+run: build
+	@./bin/FalconDB
+
+build:
+	@go build -o bin/FalconDB .
+	
+
