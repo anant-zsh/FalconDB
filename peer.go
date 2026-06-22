@@ -6,10 +6,14 @@ import (
 
 type Peer struct {
 	conn  net.Conn
-	msgCh chan []byte
+	msgCh chan Message
 }
 
-func NewPeer(conn net.Conn, msgCh chan []byte) *Peer {
+func (p *Peer) Send(msg []byte) (int, error) {
+	return p.conn.Write(msg)
+} 
+
+func NewPeer(conn net.Conn, msgCh chan Message) *Peer {
 	return &Peer{
 		conn: conn,
 		msgCh: msgCh,
@@ -25,6 +29,9 @@ func (p *Peer) readLoop() error {
 		}
 		msgbuf := make([]byte, n)
 		copy(msgbuf, buf[:n])
-		p.msgCh <- msgbuf
+		p.msgCh <- Message{
+			data: msgbuf,
+			peer: p,
+		}
 	}
 }
